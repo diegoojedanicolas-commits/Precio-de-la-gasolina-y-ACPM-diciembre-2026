@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Combustibles en Colombia: precios de referencia (nov–dic 2026)</title>
+<style>
+:root{
+  --bg:#fff;
+  --ink:#111;
+  --muted:#555;
+  --line:#e5e5e5;
+  --soft:#f7f7f7;
+  --red:#d0021b;
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:18px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{
+  max-width:780px;
+  margin:0 auto;
+  padding:28px 18px 60px;
+}
+button,input{
+  font:inherit;
+  color:inherit;
+  touch-action:manipulation;
+}
+button{cursor:pointer}
+h1{
+  border-top:4px solid var(--red);
+  padding-top:18px;
+  font:700 34px/1.15 Georgia,"Times New Roman",serif;
+  margin:0 0 10px;
+}
+h2{
+  font:400 25px/1.22 Georgia,"Times New Roman",serif;
+  margin:0 0 14px;
+}
+.sub{
+  color:var(--muted);
+  margin:0 0 20px;
+  font-size:18px;
+  line-height:1.5;
+}
+svg{
+  display:block;
+  width:100%;
+  height:auto;
+}
+
+/* Buscador por ciudad */
+.search-box{
+  background:var(--soft);
+  border:1.5px solid var(--line);
+  border-radius:10px;
+  padding:16px;
+  margin-bottom:16px;
+}
+.search-label{
+  display:block;
+  font-size:15px;
+  font-weight:700;
+  margin-bottom:8px;
+}
+.search-row{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.search-input{
+  flex:1;
+  min-height:48px;
+  padding:10px 14px;
+  border:2px solid var(--ink);
+  border-radius:8px;
+  background:#fff;
+  font-size:17px;
+}
+.search-input:focus{
+  outline:2px solid var(--red);
+  border-color:var(--red);
+}
+.clear-btn{
+  min-height:48px;
+  padding:0 14px;
+  border:1.5px solid #ccc;
+  border-radius:8px;
+  background:#fff;
+  font-size:15px;
+  font-weight:600;
+}
+.quick-cities{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+.chip{
+  background:#fff;
+  border:1.5px solid #cfcfcf;
+  border-radius:999px;
+  padding:7px 14px;
+  font-size:14.5px;
+  font-weight:600;
+  min-height:40px;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.chip[aria-pressed="true"]{
+  background:var(--ink);
+  color:#fff;
+  border-color:var(--ink);
+}
+
+/* Tarjetas de resultado de ciudad */
+.keys-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+}
+.key-card{
+  border:2px solid var(--ink);
+  border-radius:10px;
+  padding:16px;
+  background:#fff;
+}
+.key-card.gmc{border-top:4px solid var(--red)}
+.key-card.diesel{border-top:4px solid var(--ink)}
+.key-top{
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:.03em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.key-val{
+  font:400 32px/1.15 Georgia,"Times New Roman",serif;
+  color:var(--ink);
+  margin:8px 0 6px;
+}
+.key-sub{
+  font-size:15.5px;
+  color:var(--muted);
+  line-height:1.4;
+  margin-bottom:10px;
+}
+.key-badge{
+  display:inline-block;
+  padding:6px 11px;
+  border-radius:6px;
+  background:var(--soft);
+  color:var(--ink);
+  font-size:13.5px;
+  font-weight:700;
+}
+.summary-banner{
+  margin-top:14px;
+  padding:13px 16px;
+  border-radius:8px;
+  background:var(--soft);
+  font-size:16px;
+  font-weight:700;
+  color:var(--ink);
+  line-height:1.45;
+}
+
+/* Menú de navegación por secciones */
+.menu-nav{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin:22px 0 24px;
+}
+.menu-btn{
+  background:var(--soft);
+  border:1.5px solid var(--line);
+  border-radius:8px;
+  padding:12px 10px;
+  font-size:16px;
+  font-weight:700;
+  min-height:48px;
+  text-align:center;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.menu-btn[aria-selected="true"]{
+  background:var(--ink);
+  color:#fff;
+  border-color:var(--ink);
+}
+
+/* Controles pill */
+.grp{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-bottom:16px;
+}
+.pill{
+  background:#fff;
+  border:1.5px solid var(--ink);
+  border-radius:999px;
+  padding:9px 16px;
+  font-size:15.5px;
+  font-weight:600;
+  min-height:44px;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.pill[aria-pressed="true"]{
+  background:var(--ink);
+  color:#fff;
+}
+.pill.hot[aria-pressed="true"]{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+}
+
+/* Barras horizontales */
+.bars-wrap{
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+  margin:14px 0;
+}
+.rw{
+  display:grid;
+  grid-template-columns:165px 1fr;
+  gap:12px;
+  align-items:center;
+}
+.rw.active-city .lb{
+  color:var(--red);
+}
+.rw .lb{
+  font-size:16px;
+  line-height:1.25;
+}
+.rw .lb small{
+  display:block;
+  font-size:13.5px;
+  color:var(--muted);
+  margin-top:2px;
+}
+.tr{
+  position:relative;
+  display:block;
+  height:28px;
+  background:var(--soft);
+  border-radius:5px;
+}
+.fill{
+  position:absolute;
+  left:0;
+  top:0;
+  height:100%;
+  width:0;
+  border-radius:5px;
+  transition:width .6s cubic-bezier(.2,.7,.2,1);
+}
+.v{
+  position:absolute;
+  top:3px;
+  font-size:14.5px;
+  font-weight:700;
+  line-height:22px;
+  white-space:nowrap;
+  transition:left .6s cubic-bezier(.2,.7,.2,1);
+}
+
+.card-box{
+  background:var(--soft);
+  border-radius:10px;
+  padding:18px;
+  margin-bottom:20px;
+}
+.dd{
+  border-left:4px solid var(--red);
+  background:#fff;
+  padding:14px 16px;
+  margin-top:14px;
+  border-radius:0 8px 8px 0;
+  font-size:16px;
+  line-height:1.45;
+}
+.dd b{
+  display:block;
+  font:400 19px/1.3 Georgia,"Times New Roman",serif;
+  margin-bottom:4px;
+}
+.note{
+  font-size:15px;
+  color:var(--muted);
+  margin:10px 0 0;
+  line-height:1.45;
+}
+.note b{color:var(--ink)}
+.tg{
+  display:inline-block;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--red);
+  border:1px solid var(--red);
+  padding:1px 7px;
+  border-radius:4px;
+  margin-right:6px;
+  vertical-align:1px;
+}
+.src{
+  margin-top:34px;
+  padding-top:16px;
+  border-top:1px solid var(--line);
+  font-size:14.5px;
+  color:var(--muted);
+}
+
+@media (max-width:640px){
+  body{font-size:17.5px}
+  h1{font-size:30px}
+  h2{font-size:23px}
+  .key-val{font-size:28px}
+  .keys-grid,.menu-nav{grid-template-columns:1fr}
+  .rw{grid-template-columns:1fr;gap:5px}
+  .card-box{padding:16px}
+  .pill,.chip{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fill,.v,.key-card,.pill,.chip{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Combustibles: precios por ciudad</h1>
+  <p class="sub">Valores de referencia a nivel nacional para GMC E10 y Diésel B10 en noviembre y diciembre de 2026, según el Ministerio de Hacienda[cite: 8].</p>
+
+  <!-- Buscador principal por ciudad -->
+  <div class="search-box">
+    <label class="search-label" for="city-input">Busca una ciudad de las 13 principales</label>
+    <div class="search-row">
+      <input
+        id="city-input"
+        class="search-input"
+        type="search"
+        list="cities-list"
+        placeholder="Escribe o elige una ciudad (ej. Bogotá, Cali, Medellín, Cúcuta)..."
+        autocomplete="off"
+      >
+      <button type="button" class="clear-btn" id="reset-city">Promedio</button>
+    </div>
+    <datalist id="cities-list"></datalist>
+    <div class="quick-cities" id="quick-cities"></div>
+  </div>
+
+  <!-- Tarjetas de la ciudad o promedio seleccionado -->
+  <div class="keys-grid" role="region" aria-label="Precios de referencia en noviembre y diciembre de 2026">
+    <div class="key-card gmc">
+      <div class="key-top">GMC E10 · Precio de referencia</div>
+      <div class="key-val" id="gmc-val">$ 16.331</div>
+      <div class="key-sub" id="gmc-sub">Nov-26: $ 16.331 · Dic-26: $ 16.331</div>
+      <span class="key-badge" id="gmc-diff">Diferencia: - ($0)</span>
+    </div>
+
+    <div class="key-card diesel">
+      <div class="key-top">Diésel B10 · Precio de referencia</div>
+      <div class="key-val" id="dsl-val">$ 11.616</div>
+      <div class="key-sub" id="dsl-sub">Nov-26: $ 11.616 · Dic-26: $ 11.616</div>
+      <span class="key-badge" id="dsl-diff">Diferencia: - ($0)</span>
+    </div>
+  </div>
+
+  <div class="summary-banner" id="city-banner"></div>
+
+  <!-- Menú de secciones -->
+  <nav class="menu-nav" aria-label="Secciones de análisis">
+    <button class="menu-btn" data-sec="s1" aria-selected="true">1. Tu ciudad vs. promedio</button>
+    <button class="menu-btn" data-sec="s2" aria-selected="false">2. Extremos y brecha</button>
+    <button class="menu-btn" data-sec="s3" aria-selected="false">3. GMC vs. Diésel</button>
+  </nav>
+
+  <main id="view"></main>
+
+  <div class="src">
+    Fuente: Tabla de precios de referencia a nivel nacional (GMC E10 y Diésel B10, nov-26 y dic-26), Ministerio de Hacienda y Crédito Público[cite: 8].
+  </div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var view = $("view");
+  var fm = function(n){ return Math.round(n).toLocaleString("es-CO"); };
+
+  var AVG_GMC = 15886;
+  var AVG_DSL = 11320;
+
+  // Datos exactos de la tabla de referencia (valores en pesos por galón según tabla del reporte)
+  var CITIES = [
+    { name: "Bogotá D.C.",    aliases: ["bogota", "bogotá"], gmc: 16331, dsl: 11616 },
+    { name: "Medellín",       aliases: ["medellin", "medellín"], gmc: 16251, dsl: 11641 },
+    { name: "Cali",           aliases: ["cali"], gmc: 16339, dsl: 11763 },
+    { name: "Barranquilla",   aliases: ["barranquilla"], gmc: 15964, dsl: 11291 },
+    { name: "Cartagena",      aliases: ["cartagena"], gmc: 15921, dsl: 11256 },
+    { name: "Montería",       aliases: ["monteria", "montería"], gmc: 16171, dsl: 11506 },
+    { name: "Bucaramanga",    aliases: ["bucaramanga"], gmc: 16089, dsl: 11364 },
+    { name: "Villavicencio",  aliases: ["villavicencio"], gmc: 16431, dsl: 11716 },
+    { name: "Pereira",        aliases: ["pereira"], gmc: 16276, dsl: 11703 },
+    { name: "Manizales",      aliases: ["manizales"], gmc: 16304, dsl: 11688 },
+    { name: "Ibagué",         aliases: ["ibague", "ibagué"], gmc: 16245, dsl: 11607 },
+    { name: "Pasto",          aliases: ["pasto"], gmc: 13920, dsl: 10529 },
+    { name: "Cúcuta",         aliases: ["cucuta", "cúcuta"], gmc: 14281, dsl: 9486 }
+  ];
+
+  var S = {
+    selected: "Bogotá D.C.", // nombre de ciudad o "PROMEDIO"
+    sec: "s1",
+    fuel: "gmc",
+    extFuel: "gmc"
+  };
+
+  function norm(str){
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+  }
+
+  function findCity(query){
+    var q = norm(query);
+    if(!q) return null;
+    for(var i = 0; i < CITIES.length; i++){
+      var c = CITIES[i];
+      if(norm(c.name) === q || norm(c.name).indexOf(q) === 0) return c;
+      for(var j = 0; j < c.aliases.length; j++){
+        if(norm(c.aliases[j]) === q || norm(c.aliases[j]).indexOf(q) === 0) return c;
+      }
+    }
+    return null;
+  }
+
+  function getActiveEntity(){
+    if(S.selected === "PROMEDIO"){
+      return { name: "Promedio 13 ciudades principales", gmc: AVG_GMC, dsl: AVG_DSL, isAvg: true };
+    }
+    var found = CITIES.find(function(c){ return c.name === S.selected; });
+    return found ? { name: found.name, gmc: found.gmc, dsl: found.dsl, isAvg: false }
+                 : { name: "Promedio 13 ciudades principales", gmc: AVG_GMC, dsl: AVG_DSL, isAvg: true };
+  }
+
+  function formatDelta(val, base){
+    var d = val - base;
+    if(d === 0) return "Igual al promedio de 13 ciudades ($0)";
+    return d > 0
+      ? "+$ " + fm(d) + " por encima del promedio de 13 ciudades"
+      : "-$ " + fm(Math.abs(d)) + " por debajo del promedio de 13 ciudades";
+  }
+
+  function updateCityCards(){
+    var ent = getActiveEntity();
+    $("gmc-val").textContent = "$ " + fm(ent.gmc);
+    $("gmc-sub").textContent = "Nov-26: $ " + fm(ent.gmc) + " · Dic-26: $ " + fm(ent.gmc);
+    $("gmc-diff").textContent = "Diferencia nov–dic: - ($0)";
+
+    $("dsl-val").textContent = "$ " + fm(ent.dsl);
+    $("dsl-sub").textContent = "Nov-26: $ " + fm(ent.dsl) + " · Dic-26: $ " + fm(ent.dsl);
+    $("dsl-diff").textContent = "Diferencia nov–dic: - ($0)";
+
+    if(ent.isAvg){
+      $("city-banner").textContent =
+        "Promedio de 13 ciudades principales: GMC E10 en $ " + fm(AVG_GMC) +
+        " y Diésel B10 en $ " + fm(AVG_DSL) + ". Sin variación entre nov-26 y dic-26 en la tabla.";
+    } else {
+      $("city-banner").textContent =
+        ent.name + ": " + formatDelta(ent.gmc, AVG_GMC) + " en GMC E10 y " +
+        formatDelta(ent.dsl, AVG_DSL) + " en Diésel B10.";
+    }
+
+    document.querySelectorAll(".chip").forEach(function(btn){
+      btn.setAttribute("aria-pressed", btn.dataset.city === S.selected);
+    });
+  }
+
+  function animateBars(){
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        view.querySelectorAll(".fill[data-w]").forEach(function(e){ e.style.width = e.dataset.w + "%"; });
+        view.querySelectorAll(".v[data-l]").forEach(function(e){ e.style.left = e.dataset.l + "%"; });
+      });
+    });
+  }
+
+  function barHtml(lb, sub, w, c, t, isActive){
+    return '<div class="rw'+(isActive?" active-city":"")+'">'
+      +'<span class="lb"><b>'+lb+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'
+      +'<span class="tr">'
+        +'<span class="fill" data-w="'+w+'" style="background:'+c+'"></span>'
+        +'<span class="v" data-l="'+(+w+1.5)+'" style="left:0">'+t+'</span>'
+      +'</span>'
+    +'</div>';
+  }
+
+  function renderSec1(){
+    var ent = getActiveEntity();
+    var isGmc = S.fuel === "gmc";
+    var avg = isGmc ? AVG_GMC : AVG_DSL;
+    var val = isGmc ? ent.gmc : ent.dsl;
+    var maxVal = isGmc ? 17500 : 12800;
+
+    var wAvg = (avg / maxVal * 66).toFixed(1);
+    var wVal = (val / maxVal * 66).toFixed(1);
+    var diff = val - avg;
+    var diffTxt = diff === 0
+      ? "Sin diferencia frente al promedio"
+      : (diff > 0 ? "+$ " + fm(diff) + " sobre el promedio" : "-$ " + fm(Math.abs(diff)) + " bajo el promedio");
+
+    view.innerHTML =
+      '<h2>Comparación frente al promedio de 13 ciudades</h2>'
+      +'<div class="grp">'
+        +'<button class="pill hot" data-a="fuel" data-v="gmc" aria-pressed="'+isGmc+'">GMC E10</button>'
+        +'<button class="pill hot" data-a="fuel" data-v="dsl" aria-pressed="'+(!isGmc)+'">Diésel B10</button>'
+      +'</div>'
+      +'<div class="card-box">'
+        +'<div class="bars-wrap">'
+          +barHtml(ent.name, "Nov-26 y Dic-26 (sin cambio)", wVal, isGmc ? "#d0021b" : "#111", "$ " + fm(val), !ent.isAvg)
+          +barHtml("Promedio 13 ciudades", "Referencia nacional", wAvg, "#888", "$ " + fm(avg), false)
+        +'</div>'
+        +'<div class="dd"><b>'+ent.name+' · '+(isGmc?"GMC E10":"Diésel B10")+'</b>'+diffTxt+'</div>'
+        +'<p class="note"><span class="tg">Tabla oficial</span>En la tabla del Ministerio de Hacienda, la columna "Diferencia" entre nov-26 y dic-26 figura en "-" para todas las ciudades.</p>'
+      +'</div>';
+
+    animateBars();
+  }
+
+  function renderSec2(){
+    var isGmc = S.extFuel === "gmc";
+    var key = isGmc ? "gmc" : "dsl";
+    var sorted = CITIES.slice().sort(function(a,b){ return b[key] - a[key]; });
+    var highest = sorted[0];
+    var lowest = sorted[sorted.length - 1];
+    var spread = highest[key] - lowest[key];
+    var maxVal = isGmc ? 17500 : 12800;
+
+    var items = [highest, lowest];
+    var barsHtml = items.map(function(c, idx){
+      var tag = idx === 0 ? "Más alto" : "Más bajo";
+      var w = (c[key] / maxVal * 66).toFixed(1);
+      return barHtml(c.name, tag, w, idx === 0 ? "#d0021b" : "#111", "$ " + fm(c[key]), c.name === S.selected);
+    }).join("");
+
+    view.innerHTML =
+      '<h2>Ciudad más cara y más económica</h2>'
+      +'<div class="grp">'
+        +'<button class="pill hot" data-a="extFuel" data-v="gmc" aria-pressed="'+isGmc+'">GMC E10</button>'
+        +'<button class="pill hot" data-a="extFuel" data-v="dsl" aria-pressed="'+(!isGmc)+'">Diésel B10</button>'
+      +'</div>'
+      +'<div class="card-box">'
+        +'<div class="bars-wrap">'+barsHtml+'</div>'
+        +'<div class="dd"><b>Brecha entre extremos: $ '+fm(spread)+'</b>'
+        +'Mayor valor: <b>'+highest.name+'</b> ($ '+fm(highest[key])+') · Menor valor: <b>'+lowest.name+'</b> ($ '+fm(lowest[key])+').</div>'
+      +'</div>';
+
+    animateBars();
+  }
+
+  function renderSec3(){
+    var ent = getActiveEntity();
+    var gap = ent.gmc - ent.dsl;
+    var maxVal = 17500;
+
+    var W = 580, H = 185, pL = 36, pR = 24, pT = 26, pB = 34;
+    var pw = W - pL - pR, ph = H - pT - pB;
+
+    var wG = (ent.gmc / maxVal) * pw;
+    var wD = (ent.dsl / maxVal) * pw;
+
+    var svg =
+      '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Comparación entre GMC E10 y Diésel B10">'
+      +'<text x="'+pL+'" y="20" font-size="13" font-weight="700" fill="#555">'+ent.name+' (nov–dic 2026)</text>'
+      +'<text x="'+pL+'" y="52" font-size="13.5" font-weight="700" fill="#111">GMC E10</text>'
+      +'<rect x="'+pL+'" y="60" width="'+wG.toFixed(1)+'" height="24" rx="4" fill="#d0021b"/>'
+      +'<text x="'+(pL + wG + 8).toFixed(1)+'" y="77" font-size="13.5" font-weight="700" fill="#d0021b">$ '+fm(ent.gmc)+'</text>'
+      +'<text x="'+pL+'" y="110" font-size="13.5" font-weight="700" fill="#111">Diésel B10</text>'
+      +'<rect x="'+pL+'" y="118" width="'+wD.toFixed(1)+'" height="24" rx="4" fill="#111"/>'
+      +'<text x="'+(pL + wD + 8).toFixed(1)+'" y="135" font-size="13.5" font-weight="700" fill="#111">$ '+fm(ent.dsl)+'</text>'
+      +'<line x1="'+pL+'" x2="'+(W-pR)+'" y1="'+(H-14)+'" y2="'+(H-14)+'" stroke="#e5e5e5"/>'
+      +'</svg>';
+
+    view.innerHTML =
+      '<h2>Diferencia entre GMC E10 y Diésel B10</h2>'
+      +'<div class="card-box">'
+        +svg
+        +'<div class="dd"><b>Diferencia en '+ent.name+': $ '+fm(gap)+'</b>'
+        +'GMC E10 está $ '+fm(gap)+' por encima de Diésel B10 en este punto de consulta.</div>'
+      +'</div>';
+  }
+
+  function renderSection(){
+    document.querySelectorAll("[data-sec]").forEach(function(b){
+      b.setAttribute("aria-selected", b.dataset.sec === S.sec);
+    });
+    if(S.sec === "s1") renderSec1();
+    else if(S.sec === "s2") renderSec2();
+    else renderSec3();
+  }
+
+  function initSearchUI(){
+    var dl = $("cities-list");
+    var qc = $("quick-cities");
+    var opts = ['<option value="Promedio 13 ciudades principales">'];
+    var chips = ['<button type="button" class="chip" data-city="PROMEDIO" aria-pressed="false">Promedio 13 ciudades</button>'];
+
+    CITIES.forEach(function(c){
+      opts.push('<option value="'+c.name+'">');
+      chips.push('<button type="button" class="chip" data-city="'+c.name+'" aria-pressed="'+(c.name===S.selected)+'">'+c.name+'</button>');
+    });
+
+    dl.innerHTML = opts.join("");
+    qc.innerHTML = chips.join("");
+    $("city-input").value = S.selected === "PROMEDIO" ? "" : S.selected;
+  }
+
+  $("city-input").addEventListener("input", function(){
+    var v = this.value;
+    if(norm(v).indexOf("promedio") === 0){
+      S.selected = "PROMEDIO";
+      updateCityCards();
+      renderSection();
+      return;
+    }
+    var match = findCity(v);
+    if(match){
+      S.selected = match.name;
+      updateCityCards();
+      renderSection();
+    }
+  });
+
+  $("reset-city").addEventListener("click", function(){
+    S.selected = "PROMEDIO";
+    $("city-input").value = "";
+    updateCityCards();
+    renderSection();
+  });
+
+  document.addEventListener("click", function(e){
+    var chip = e.target.closest("[data-city]");
+    if(chip){
+      S.selected = chip.dataset.city;
+      $("city-input").value = S.selected === "PROMEDIO" ? "" : S.selected;
+      updateCityCards();
+      renderSection();
+      return;
+    }
+
+    var sBtn = e.target.closest("[data-sec]");
+    if(sBtn){
+      S.sec = sBtn.dataset.sec;
+      renderSection();
+      return;
+    }
+
+    var aBtn = e.target.closest("[data-a]");
+    if(!aBtn) return;
+    if(aBtn.dataset.a === "fuel"){ S.fuel = aBtn.dataset.v; renderSec1(); }
+    else if(aBtn.dataset.a === "extFuel"){ S.extFuel = aBtn.dataset.v; renderSec2(); }
+  });
+
+  initSearchUI();
+  updateCityCards();
+  renderSection();
+})();
+</script>
+</body>
+</html>
